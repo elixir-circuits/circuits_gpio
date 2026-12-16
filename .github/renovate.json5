@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: None
+//
+// SPDX-License-Identifier: CC0-1.0
+
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "enabledManagers": ["custom.regex"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Elixir, OTP, and OS versions together in published images",
+      "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
+      "matchStrings": [
+        "(?<currentValue>(?<elixirMinor>\\d+\\.\\d+)\\.\\d+-erlang-(?<otpMajor>\\d+)(?:\\.\\d+){1,4}-(?<osFamily>(?<osName>alpine|ubuntu)(?:-(?<osCodename>[a-z]+))?)-[\\d.]+)(?:,|\\s|\\])"
+      ],
+      "datasourceTemplate": "custom.hexpm-elixir",
+      // Docker Hub cannot list hexpm/elixir's tags, so ask Bob instead.
+      "registryUrlTemplate": "https://bob.hex.pm/api/docker?repo=hexpm/elixir&elixir_version={{{elixirMinor}}}.&erlang_version={{{otpMajor}}}.&os={{{osName}}}&os_version={{{osCodename}}}&sort=elixir_version,erlang_version,os_version",
+      "depTypeTemplate": "beam-image",
+      "depNameTemplate": "hexpm/elixir ({{{elixirMinor}}}, OTP {{{otpMajor}}}, {{{osFamily}}})",
+      "packageNameTemplate": "hexpm/elixir",
+      // Filter the matrix's runtime branches and OS family before comparing.
+      // Loose versioning compares Elixir, then OTP and OS suffixes numerically.
+      "extractVersionTemplate": "^(?<version>{{{replace '[.]' '[.]' elixirMinor}}}\\.\\d+-erlang-{{{otpMajor}}}(?:\\.\\d+){1,4}-{{{osFamily}}}-[\\d.]+)$",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Update OTP used to publish releases",
+      "managerFilePatterns": ["/^\\.github/workflows/release\\.yml$/"],
+      "matchStrings": ["\\botp-version:[ \\t]*[\"'](?<currentValue>\\d+(?:\\.\\d+){1,4})[\"']"],
+      "datasourceTemplate": "github-tags",
+      "depTypeTemplate": "erlang",
+      "depNameTemplate": "erlang/otp",
+      "extractVersionTemplate": "^OTP-(?<version>\\d+(?:\\.\\d+){1,4})$",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?(?:\\.(?<revision>\\d+))?$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Elixir used to publish releases",
+      "managerFilePatterns": ["/^\\.github/workflows/release\\.yml$/"],
+      "matchStrings": ["\\belixir-version:[ \\t]*[\"'](?<currentValue>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)[\"']"],
+      "datasourceTemplate": "github-tags",
+      "depTypeTemplate": "elixir",
+      "depNameTemplate": "elixir-lang/elixir",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)$",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "customDatasources": {
+    "hexpm-elixir": {
+      "transformTemplates": ["{\"releases\": [tags.{\"version\": tag, \"releaseTimestamp\": built_at}]}"]
+    }
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepTypes": ["beam-image"],
+      "groupName": "Elixir/OTP images"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepTypes": ["erlang"],
+      "groupName": "Erlang/OTP"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepTypes": ["elixir"],
+      "groupName": "Elixir"
+    },
+    {
+      // Runtime branches in Docker tags are restricted by extractVersion above.
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
