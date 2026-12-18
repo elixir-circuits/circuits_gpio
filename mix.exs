@@ -10,7 +10,7 @@ defmodule Circuits.GPIO.MixProject do
     [
       app: @app,
       version: @version,
-      elixir: "~> 1.13",
+      elixir: "~> 1.17",
       description: @description,
       package: package(),
       source_url: @source_url,
