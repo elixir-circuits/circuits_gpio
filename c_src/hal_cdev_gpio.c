@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2023 Connor Rigby
 // SPDX-FileCopyrightText: 2023 Frank Hunleth
+// SPDX-FileCopyrightText: 2026 Franco Catena
 //
 // SPDX-License-Identifier: Apache-2.0
 
@@ -212,13 +213,22 @@ int hal_load(void *hal_priv)
     memset(priv, 0, sizeof(struct hal_cdev_gpio_priv));
     check_bbb_linux_5_15_gpio_change();
 
+    priv->poller_lock = enif_mutex_create("gpio_poller");
+    priv->poller_cond = enif_cond_create("gpio_poller");
+    if (!priv->poller_lock || !priv->poller_cond) {
+        error("Can't create GPIO poller lock");
+        return -ENOMEM;
+    }
+
     if (pipe(priv->pipe_fds) < 0) {
         error("pipe failed");
         return 1;
     }
 
-    if (enif_thread_create("gpio_poller", &priv->poller_tid, gpio_poller_thread, &priv->pipe_fds[0], NULL) != 0) {
+    priv->poller_running = true;
+    if (enif_thread_create("gpio_poller", &priv->poller_tid, gpio_poller_thread, priv, NULL) != 0) {
         error("enif_thread_create failed");
+        priv->poller_running = false;
         return 1;
     }
     return 0;
@@ -234,6 +244,8 @@ void hal_unload(void *hal_priv)
     close(priv->pipe_fds[1]);
     // If the listener thread hasn't exited already, it should do so soon.
     enif_thread_join(priv->poller_tid, NULL);
+    enif_cond_destroy(priv->poller_cond);
+    enif_mutex_destroy(priv->poller_lock);
 }
 
 int hal_open_gpio(struct gpio_pin *pin,
