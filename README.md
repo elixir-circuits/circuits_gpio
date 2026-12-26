@@ -342,8 +342,8 @@ Most issues people have are on how to communicate with hardware for the first
 time. Since `Circuits.GPIO` is a thin wrapper on the Linux CDev GPIO interface,
 you may find help by searching for similar issues when using Python or C.
 
-For help specifically with `Circuits.GPIO`, you may also find help on the nerves
-channel on the [elixir-lang Slack](https://elixir-lang.slack.com/). Many
+For help specifically with `Circuits.GPIO`, you may also find help on the
+[Nerves Discord](https://nerv.es/discord). Many
 [Nerves](http://nerves-project.org) users also use `Circuits.GPIO`.
 
 ### I tried turning on and off a GPIO as fast as I could. Why was it slow?
