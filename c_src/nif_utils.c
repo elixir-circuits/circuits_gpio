@@ -22,12 +22,16 @@ ERL_NIF_TERM make_errno_atom(ErlNifEnv *env, int errno_value)
 
     switch (errno_value) {
     // For historical reasons, these errno values are translated to custom atoms
-    case ENOENT: return enif_make_atom(env, "not_found");
-    case EBUSY: return enif_make_atom(env, "already_open");
-    case EOPNOTSUPP: return enif_make_atom(env, "not_supported");
+    case ENOENT:
+        return enif_make_atom(env, "not_found");
+    case EBUSY:
+        return enif_make_atom(env, "already_open");
+    case EOPNOTSUPP:
+        return enif_make_atom(env, "not_supported");
 
     // Fallback to the plain errno name
-    default: return enif_make_atom(env, erl_errno_id(errno_value));
+    default:
+        return enif_make_atom(env, erl_errno_id(errno_value));
     }
 }
 
