@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2018 Frank Hunleth
 // SPDX-FileCopyrightText: 2019 Matt Ludwigs
 // SPDX-FileCopyrightText: 2023 Connor Rigby
+// SPDX-FileCopyrightText: 2026 Franco Catena
 //
 // SPDX-License-Identifier: Apache-2.0
 
@@ -37,6 +38,9 @@ struct gpio_monitor_info {
     ErlNifPid pid;
     ERL_NIF_TERM gpio_spec;
     ERL_NIF_TERM notify_id;
+
+    // Only for removals: set once the poller has stopped using fd
+    bool *removed;
 };
 
 static void init_listeners(struct gpio_monitor_info *infos)
@@ -166,11 +170,36 @@ static void remove_listener(struct gpio_monitor_info *infos, int fd)
         compact_listeners(infos);
 }
 
+static void signal_removed(struct hal_cdev_gpio_priv *priv, bool *removed)
+{
+    enif_mutex_lock(priv->poller_lock);
+    *removed = true;
+    enif_cond_broadcast(priv->poller_cond);
+    enif_mutex_unlock(priv->poller_lock);
+}
+
+static void signal_poller_stopped(struct hal_cdev_gpio_priv *priv)
+{
+    enif_mutex_lock(priv->poller_lock);
+    priv->poller_running = false;
+    enif_cond_broadcast(priv->poller_cond);
+    enif_mutex_unlock(priv->poller_lock);
+}
+
+static void wait_for_removal(struct hal_cdev_gpio_priv *priv, const bool *removed)
+{
+    enif_mutex_lock(priv->poller_lock);
+    while (!*removed && priv->poller_running)
+        enif_cond_wait(priv->poller_cond, priv->poller_lock);
+    enif_mutex_unlock(priv->poller_lock);
+}
+
 void *gpio_poller_thread(void *arg)
 {
     struct gpio_monitor_info monitor_info[MAX_GPIO_LISTENERS];
     struct pollfd fdset[MAX_GPIO_LISTENERS + 1];
-    int *pipefd = arg;
+    struct hal_cdev_gpio_priv *priv = arg;
+    const int *pipefd = &priv->pipe_fds[0];
     debug("gpio_poller_thread started");
 
     // Environment for building messages. It's cleared after each send so it
@@ -240,10 +269,12 @@ void *gpio_poller_thread(void *arg)
                 break;
             }
 
-            if (message.trigger != TRIGGER_NONE)
+            if (message.trigger != TRIGGER_NONE) {
                 add_listener(monitor_info, &message);
-            else
+            } else {
                 remove_listener(monitor_info, message.fd);
+                signal_removed(priv, message.removed);
+            }
         }
 
         // Compact the listener list if any failed
@@ -255,6 +286,7 @@ void *gpio_poller_thread(void *arg)
         clear_listener(&monitor_info[i]);
 
     enif_free_env(msg_env);
+    signal_poller_stopped(priv);
     debug("gpio_poller_thread ended");
     return NULL;
 }
@@ -274,6 +306,9 @@ int update_polling_thread(struct gpio_pin *pin)
     message.notify_map = pin->notify_map;
     message.pid = pin->config.pid;
 
+    bool removed = false;
+    message.removed = &removed;
+
     // For an active subscription, copy the term the poller will echo into an
     // environment owned by the message. This happens on the caller's thread
     // while pin->env is valid, so the poller never has to dereference pin->env
@@ -292,5 +327,11 @@ int update_polling_thread(struct gpio_pin *pin)
             enif_free_env(message.env);
         return -EIO;
     }
+
+    // The caller may close the file descriptor as soon as this returns, so the
+    // poller must be done with it.
+    if (message.trigger == TRIGGER_NONE)
+        wait_for_removal(priv, &removed);
+
     return 0;
 }
