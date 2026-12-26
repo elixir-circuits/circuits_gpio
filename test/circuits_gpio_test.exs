@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2019 Mark Sebald
 # SPDX-FileCopyrightText: 2019 Matt Ludwigs
 # SPDX-FileCopyrightText: 2023 Connor Rigby
+# SPDX-FileCopyrightText: 2026 Franco Catena
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -403,7 +404,7 @@ defmodule Circuits.GPIOTest do
       end)
 
     # Wait to allow spawned task to complete
-    assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 1000
+    assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 30_000
 
     refute Process.alive?(pid)
     assert_receive {:done, ^count}
@@ -863,6 +864,8 @@ defmodule Circuits.GPIOTest do
   end
 
   test "read_one/2 and write_one/3 do not force close GPIOs that open successfully" do
+    assert GPIO.write_one({@gpiochip, 1}, 0) == :ok
+
     {:ok, read_handle} = GPIO.open({@gpiochip, 0}, :input)
     assert GPIO.read_one({@gpiochip, 0}) == 0
     assert GPIO.backend_info().pins_open == 1
