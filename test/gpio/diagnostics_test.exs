@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2023 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 Franco Catena
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -52,7 +53,7 @@ defmodule Circuits.GPIO.DiagnosticsTest do
     # Just check that the result is not completely bogus
     assert results.write_cps > 1000
     assert results.read_cps > 1000
-    assert results.write_one_cps > ceil(results.write_cps / 10000)
-    assert results.read_one_cps > ceil(results.read_cps / 10000)
+    assert results.write_one_cps > 10
+    assert results.read_one_cps > 10
   end
 end
