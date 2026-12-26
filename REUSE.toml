@@ -3,13 +3,10 @@ version = 1
 [[annotations]]
 path = [
  ".circleci/config.yml",
- ".credo.exs",
- ".formatter.exs",
  ".github/dependabot.yml",
  ".gitignore",
  "NOTICE",
  "REUSE.toml",
- "mix.exs",
  "mix.lock"
 ]
 precedence = "aggregate"
