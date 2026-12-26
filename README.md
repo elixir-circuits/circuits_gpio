@@ -43,12 +43,12 @@ nothing special about either the demo board or the Raspberry Pi.
 ## Nerves + Livebook
 
 [Nerves Livebook project](https://github.com/nerves-livebook/nerves_livebook)
-allows you to try out the Nerves project on real hardware without needing
-to build a project from scratch.
+allows you to try out the Nerves project on real hardware without needing to
+build a project from scratch.
 
 Within minutes, you'll have a Raspberry Pi or Beaglebone running Nerves. You'll
-be able to run code in [Livebook](https://livebook.dev/) and work through
-Nerves tutorials from the comfort of your browser.
+be able to run code in [Livebook](https://livebook.dev/) and work through Nerves
+tutorials from the comfort of your browser.
 
 [![Run in Nerves Livebook](https://livebook.dev/badge/v1/blue.svg)](https://livebook.dev/run?url=https%3A%2F%2Fgithub.com%2Felixir-circuits%2Fcircuits_gpio%2Fblob%2Fmain%2Fnotebooks%2Fbasics.livemd)
 
@@ -82,9 +82,9 @@ iex> Circuits.GPIO.close(gpio)
 ```
 
 The call to `Circuits.GPIO.close/1` is not necessary, since the garbage
-collector will free up unreferenced GPIOs. It's a good practice, though,
-since backends can enforce exclusivity and prevent future opens from
-working until the GC occurs.
+collector will free up unreferenced GPIOs. It's a good practice, though, since
+backends can enforce exclusivity and prevent future opens from working until the
+GC occurs.
 
 Input works similarly. Here's an example of a button with a pull down resistor
 connected.
@@ -132,8 +132,9 @@ GPIO group. New code should use `subscribe/2`.
 
 ### Internal pull-up/pull-down
 
-To connect or disconnect an internal [pull-up or pull-down resistor](https://github.com/raspberrypilearning/physical-computing-guide/blob/master/pull_up_down.md) to a GPIO
-pin, call the `set_pull_mode` function.
+To connect or disconnect an internal [pull-up or pull-down
+resistor](https://github.com/raspberrypilearning/physical-computing-guide/blob/master/pull_up_down.md)
+to a GPIO pin, call the `set_pull_mode` function.
 
 ```elixir
 iex> Circuits.GPIO.set_pull_mode(gpio, pull_mode)
@@ -143,9 +144,9 @@ iex> Circuits.GPIO.set_pull_mode(gpio, pull_mode)
 Valid `pull_mode` values are `:none` `:pullup`, or `:pulldown`
 
 Note that `set_pull_mode` is platform dependent, and currently only works for
-Raspberry Pi hardware.  Calls to `set_pull_mode` on other platforms will have no
-effect.  The internal pull-up resistor value is between 50K and 65K, and the
-pull-down is between 50K and 60K.  It is not possible to read back the current
+Raspberry Pi hardware. Calls to `set_pull_mode` on other platforms will have no
+effect. The internal pull-up resistor value is between 50K and 65K, and the
+pull-down is between 50K and 60K. It is not possible to read back the current
 Pull-up/down settings, and GPIO pull-up pull-down resistor connections are
 maintained, even when the CPU is powered down.
 
@@ -173,8 +174,8 @@ a `t:gpio_spec/0`. These specs are very flexible and allow for GPIOs to be
 opened by number, a string label, or a tuple that includes both the GPIO
 controller hardware name and a line offset.
 
-The contents of a `gpio_spec` depend on the backend. When running on Nerves or
-a Linux machine, `Circuits.GPIO` uses the Linux gpio-cdev backend. This backend
+The contents of a `gpio_spec` depend on the backend. When running on Nerves or a
+Linux machine, `Circuits.GPIO` uses the Linux gpio-cdev backend. This backend
 prefers the use of GPIO controller/line offset tuples and labels. For backwards
 compatibility, it somewhat supports use of the *older* pin numbering scheme.
 
@@ -187,7 +188,8 @@ iex> {:ok, gpio} = Circuits.GPIO.open({"gpiochip0", 1}, :input)
 {:ok, %Circuits.GPIO.CDev{...}}
 ```
 
-When the Linux device tree is configured with GPIO labels, you can use those instead:
+When the Linux device tree is configured with GPIO labels, you can use those
+instead:
 
 ```elixir
 iex> {:ok, gpio} = Circuits.GPIO.open("special-name-for-pin-1")
@@ -313,13 +315,14 @@ v2.x is the current version of `Circuits.GPIO`.
 `Circuits.GPIO` v2.0 is an almost backwards compatible update to `Circuits.GPIO`
 v1.x. Here's what's new:
 
-* Linux or Nerves are no longer required. In fact, the NIF supporting them won't
+- Linux or Nerves are no longer required. In fact, the NIF supporting them won't
   be compiled if you don't want it.
-* GPIOs can be enumerated to see what's available (See `Circuits.GPIO.enumerate/0`)
-* Linux and Nerves now use the Linux GPIO cdev subsystem rather than sysfs
-* GPIO pull mode setting for all platforms that support it rather than only Raspberry Pi
-* Develop using simulated GPIOs to work with LEDs and buttons with
-  [CircuitsSim](https://github.com/elixir-circuits/circuits_sim)
+- GPIOs can be enumerated to see what's available (See
+  `Circuits.GPIO.enumerate/0`)
+- Linux and Nerves now use the Linux GPIO cdev subsystem rather than sysfs
+- GPIO pull mode setting for all platforms that support it rather than only
+  Raspberry Pi
+- Develop using simulated GPIOs to work with LEDs and buttons with [CircuitsSim](https://github.com/elixir-circuits/circuits_sim)
 
 If you've used `Circuits.GPIO` v1.x, nearly all of your code will be the
 same.`Circuits.GPIO` offers a substantial improvement by more descriptive GPIO
@@ -340,7 +343,7 @@ time. Since `Circuits.GPIO` is a thin wrapper on the Linux CDev GPIO interface,
 you may find help by searching for similar issues when using Python or C.
 
 For help specifically with `Circuits.GPIO`, you may also find help on the nerves
-channel on the [elixir-lang Slack](https://elixir-lang.slack.com/).  Many
+channel on the [elixir-lang Slack](https://elixir-lang.slack.com/). Many
 [Nerves](http://nerves-project.org) users also use `Circuits.GPIO`.
 
 ### I tried turning on and off a GPIO as fast as I could. Why was it slow?
@@ -348,16 +351,15 @@ channel on the [elixir-lang Slack](https://elixir-lang.slack.com/).  Many
 Please don't do that - there are so many better ways of accomplishing whatever
 you're trying to do:
 
-1. If you're trying to drive a servo or dim an LED, look into PWM. Many
-   platforms have PWM hardware and you won't tax your CPU at all. If your
-   platform is missing a PWM, several chips are available that take I2C commands
-   to drive a PWM output.
-2. If you need to implement a wire level protocol to talk to a device, look for
-   a Linux kernel driver. It may just be a matter of loading the right kernel
-   module.
-3. If you want a blinking LED to indicate status, `gpio` really should
-   be fast enough to do that, but check out Linux's LED class interface. Linux
-   can flash LEDs, trigger off events and more. See [nerves_leds](https://github.com/nerves-project/nerves_leds).
+1. If you're trying to drive a servo or dim an LED, look into PWM. Many platforms
+   have PWM hardware and you won't tax your CPU at all. If your platform is missing
+   a PWM, several chips are available that take I2C commands to drive a PWM output.
+1. If you need to implement a wire level protocol to talk to a device, look for a
+   Linux kernel driver. It may just be a matter of loading the right kernel module.
+1. If you want a blinking LED to indicate status, `gpio` really should be fast
+   enough to do that, but check out Linux's LED class interface. Linux can flash
+   LEDs, trigger off events and more. See
+   [nerves_leds](https://github.com/nerves-project/nerves_leds).
 
 If you're still intent on optimizing GPIO access, you may be interested in
 [gpio_twiddler](https://github.com/fhunleth/gpio_twiddler). Note that the
@@ -377,6 +379,6 @@ This project follows the [REUSE recommendations](https://reuse.software).
 All original source code in this project is licensed under Apache-2.0.
 Exceptions to Apache-2.0 licensing are:
 
-* Configuration and data files are licensed under CC0-1.0
-* Documentation files are CC-BY-4.0
-* Erlang Embedded board images are Solderpad Hardware License v0.51.
+- Configuration and data files are licensed under CC0-1.0
+- Documentation files are CC-BY-4.0
+- Erlang Embedded board images are Solderpad Hardware License v0.51.
