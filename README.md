@@ -1,6 +1,14 @@
 <!--
-  SPDX-License-Identifier: CC-BY-4.0
   SPDX-FileCopyrightText: 2014 Frank Hunleth
+  SPDX-FileCopyrightText: 2017 Graham McIntire
+  SPDX-FileCopyrightText: 2018 Mark Sebald
+  SPDX-FileCopyrightText: 2019 Chris Dinger
+  SPDX-FileCopyrightText: 2019 Todd Resudek
+  SPDX-FileCopyrightText: 2023 Connor Rigby
+  SPDX-FileCopyrightText: 2023 SmartRent
+  SPDX-FileCopyrightText: 2024 Masatoshi Nishiguchi
+  SPDX-FileCopyrightText: 2026 Gus Workman
+  SPDX-License-Identifier: CC-BY-4.0
 -->
 
 # Circuits - GPIO

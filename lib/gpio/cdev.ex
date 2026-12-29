@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2023 Connor Rigby
 # SPDX-FileCopyrightText: 2023 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 Gus Workman
 #
 # SPDX-License-Identifier: Apache-2.0
 

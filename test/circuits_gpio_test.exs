@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2019 Matt Ludwigs
 # SPDX-FileCopyrightText: 2023 Connor Rigby
 # SPDX-FileCopyrightText: 2026 Franco Catena
+# SPDX-FileCopyrightText: 2026 Gus Workman
 #
 # SPDX-License-Identifier: Apache-2.0
 

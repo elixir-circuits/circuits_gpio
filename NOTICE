@@ -2,8 +2,9 @@ CircuitsGPIO is open-source software licensed under the Apache License,
 Version 2.0.
 
 Copyright holders include Frank Hunleth, Connor Rigby, Justin Schneck,
-Giovanni Visciano, Tim Mecklem, Jon Carstens, Mark Sebald, Matt Ludwigs, Enrico
-Rivarola and Michael Roach.
+Giovanni Visciano, Graham McIntire, Tim Mecklem, Jon Carstens, Mark Sebald,
+Matt Ludwigs, Chris Dinger, Enrico Rivarola, Michael Roach, Todd Resudek,
+SmartRent, Masatoshi Nishiguchi, Franco Catena and Gus Workman.
 
 Authoritative REUSE-compliant copyright and license metadata is available at
 https://hex.pm/packages/circuits_gpio.
