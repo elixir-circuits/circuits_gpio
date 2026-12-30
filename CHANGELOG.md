@@ -5,6 +5,16 @@
 
 # Changelog
 
+## v2.4.0 - 2026-12-29
+
+* Backwards incompatible changes
+  * Require Elixir 1.17 or later. Erlang/OTP 27 is now the oldest supported
+    OTP release.
+
+* Bug fixes
+  * Fix a race that could cause spurious errors when closing GPIOs with
+    active subscriptions on Linux. (@francocatena)
+
 ## v2.3.1 - 2026-10-13
 
 * Changes
